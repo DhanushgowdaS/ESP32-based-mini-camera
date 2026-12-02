@@ -4,11 +4,12 @@ This is a separate OV5640 upgrade for the confirmed ST7735 TFT Mini Camera setup
 
 ## Camera operation
 - Sensor: OV5640 (sensor PID checked at startup)
-- Still photo: UXGA 1600 x 1200 (2 MP), JPEG quality 8
-- Live preview and web stream: VGA 640 x 480
-- One camera framebuffer in PSRAM for large JPEG captures
+- Still photo target: QSXGA 2592 x 1944 (5 MP), JPEG quality 6
+- Live preview and web stream: VGA 640 x 480, JPEG quality 14
+- Two camera framebuffers in PSRAM to help frame delivery during streaming
+- The firmware switches JPEG quality and frame size between still-photo and live-preview modes.
 - If PSRAM is absent or the OV5640 PID is not detected, high-resolution capture is disabled.
-- 5 MP QSXGA is intentionally not enabled until the board's PSRAM and complete capture/email workflow have been tested.
+- QSXGA with two buffers is memory-intensive. If camera initialization fails or the stream becomes unstable, change `config.fb_count = 2` to `config.fb_count = 1` in `initCamera()`, or reduce still-photo resolution to UXGA.
 
 ## Confirmed ST7735 wiring
 
@@ -29,7 +30,7 @@ Capture button: GPIO 4 to GND (active LOW; GPIO4 also controls the onboard flash
 2. Fill in Wi-Fi and Gmail placeholders in the sketch. Never commit real credentials to a public repository.
 3. Select AI Thinker ESP32-CAM and confirm PSRAM is enabled.
 4. Install Adafruit GFX, Adafruit ST7735 and ST7789, TJpg_Decoder, and ESP Mail Client. The ESP32 Arduino core provides `esp_camera`.
-5. Upload and open Serial Monitor at 115200 baud. Confirm `CAMERA SENSOR PID: 0x5640`, PSRAM detected, VGA preview, and UXGA still capture.
+5. Upload and open Serial Monitor at 115200 baud. Confirm `CAMERA SENSOR PID: 0x5640`, PSRAM detected, VGA preview, and QSXGA still capture.
 6. Test TFT preview, web stream, web capture/Gmail, `/photo` download, and physical button.
 
 ## Endpoints
