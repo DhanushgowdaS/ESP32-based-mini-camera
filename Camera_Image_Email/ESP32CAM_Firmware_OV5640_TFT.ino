@@ -91,11 +91,12 @@ bool tftReady = false;
 // 5. CAMERA SETTINGS
 // =====================================================
 
-// OV5640 still-photo upgrade. JPEG quality: lower number = higher quality.
-// Initialize at UXGA for still capture, then use VGA for live preview.
-#define CAMERA_QUALITY 8
-#define CAMERA_PREVIEW_RESOLUTION FRAMESIZE_VGA
-#define CAMERA_PHOTO_RESOLUTION   FRAMESIZE_UXGA  // 1600 x 1200 (2 MP)
+// Separate settings for smooth live streaming and high-detail still photos.
+// JPEG quality: lower number = higher image quality and larger file size.
+#define CAMERA_STREAM_RESOLUTION FRAMESIZE_VGA
+#define CAMERA_PHOTO_RESOLUTION  FRAMESIZE_QSXGA  // 2592 x 1944 (5 MP target)
+#define CAMERA_STREAM_QUALITY 14
+#define CAMERA_PHOTO_QUALITY  6
 
 bool highResolutionCaptureEnabled = false;
 int16_t jpegCropOffsetX = 0;
@@ -381,8 +382,8 @@ bool initCamera() {
 
   if (psramFound()) {
     config.frame_size = CAMERA_PHOTO_RESOLUTION;
-    config.jpeg_quality = CAMERA_QUALITY;
-    config.fb_count = 1;
+    config.jpeg_quality = CAMERA_PHOTO_QUALITY;
+    config.fb_count = 2;
     config.fb_location = CAMERA_FB_IN_PSRAM;
     config.grab_mode = CAMERA_GRAB_LATEST;
     Serial.printf("PSRAM DETECTED: %u bytes\n", (unsigned int)ESP.getPsramSize());
@@ -410,7 +411,7 @@ bool initCamera() {
   Serial.printf("CAMERA SENSOR PID: 0x%04X\n", sensor->id.PID);
   highResolutionCaptureEnabled = psramFound() && (sensor->id.PID == 0x5640);
   if (highResolutionCaptureEnabled) {
-    Serial.println("OV5640 DETECTED - UXGA STILL CAPTURE ENABLED");
+    Serial.println("OV5640 DETECTED - QSXGA STILL CAPTURE ENABLED");
   } else {
     Serial.println("OV5640/PSRAM NOT CONFIRMED - USING SAFE PREVIEW CAPTURE MODE");
   }
@@ -426,10 +427,11 @@ bool initCamera() {
   sensor->set_gain_ctrl(sensor, 1);
 
   if (psramFound()) {
-    if (sensor->set_framesize(sensor, CAMERA_PREVIEW_RESOLUTION) == 0) {
+    if (sensor->set_framesize(sensor, CAMERA_STREAM_RESOLUTION) == 0) {
+      sensor->set_quality(sensor, CAMERA_STREAM_QUALITY);
       delay(200);
       Serial.println("LIVE PREVIEW: VGA 640x480");
-      if (highResolutionCaptureEnabled) Serial.println("STILL PHOTO: UXGA 1600x1200");
+      if (highResolutionCaptureEnabled) Serial.println("STILL PHOTO: QSXGA 2592x1944");
     } else {
       Serial.println("WARNING: Could not set VGA preview size");
     }
@@ -445,7 +447,8 @@ bool switchToPhotoResolution() {
   sensor_t* sensor = esp_camera_sensor_get();
   if (sensor == NULL || sensor->set_framesize == NULL) return false;
   if (sensor->set_framesize(sensor, CAMERA_PHOTO_RESOLUTION) != 0) return false;
-  delay(250);
+  sensor->set_quality(sensor, CAMERA_PHOTO_QUALITY);
+  delay(300);
   return true;
 }
 
@@ -453,7 +456,8 @@ void restorePreviewResolution() {
   if (!highResolutionCaptureEnabled) return;
   sensor_t* sensor = esp_camera_sensor_get();
   if (sensor != NULL && sensor->set_framesize != NULL) {
-    sensor->set_framesize(sensor, CAMERA_PREVIEW_RESOLUTION);
+    sensor->set_framesize(sensor, CAMERA_STREAM_RESOLUTION);
+    sensor->set_quality(sensor, CAMERA_STREAM_QUALITY);
     delay(150);
   }
 }
