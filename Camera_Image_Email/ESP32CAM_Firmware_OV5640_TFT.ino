@@ -99,7 +99,7 @@ bool tftReady = false;
 
 bool highResolutionCaptureEnabled = false;
 int16_t jpegCropOffsetX = 0;
-int16_t jpegCropOffsetY = 0
+int16_t jpegCropOffsetY = 0;
 
 // Camera orientation controls.
 // Set both to 1 to correct an upside-down (180-degree) image.
