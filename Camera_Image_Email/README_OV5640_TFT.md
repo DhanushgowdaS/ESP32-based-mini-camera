@@ -4,8 +4,8 @@ This is a separate OV5640 upgrade for the confirmed ST7735 TFT Mini Camera setup
 
 ## Camera operation
 - Sensor: OV5640 (sensor PID checked at startup)
-- Still photo target: QSXGA 2592 x 1944 (5 MP), JPEG quality 6
-- Live preview and web stream: VGA 640 x 480, JPEG quality 14
+- Still photo target: QSXGA 2592 x 1944 (5 MP), JPEG quality 4
+- Live preview and web stream: VGA 640 x 480, JPEG quality 6
 - Two camera framebuffers in PSRAM to help frame delivery during streaming
 - The firmware switches JPEG quality and frame size between still-photo and live-preview modes.
 - If PSRAM is absent or the OV5640 PID is not detected, high-resolution capture is disabled.
