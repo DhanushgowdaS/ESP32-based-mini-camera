@@ -95,8 +95,8 @@ bool tftReady = false;
 // JPEG quality: lower number = higher image quality and larger file size.
 #define CAMERA_STREAM_RESOLUTION FRAMESIZE_VGA
 #define CAMERA_PHOTO_RESOLUTION  FRAMESIZE_QSXGA  // 2592 x 1944 (5 MP target)
-#define CAMERA_STREAM_QUALITY 14
-#define CAMERA_PHOTO_QUALITY  6
+#define CAMERA_STREAM_QUALITY 6
+#define CAMERA_PHOTO_QUALITY  4
 
 bool highResolutionCaptureEnabled = false;
 int16_t jpegCropOffsetX = 0;
